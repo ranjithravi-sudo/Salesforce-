@@ -1,4 +1,8 @@
-import { config, hasSalesforceCredentials } from './config.js'
+import {
+  availableSalesforceFlows,
+  config,
+  type SalesforceAuthFlow,
+} from './config.js'
 
 export interface SalesforceCaseRow {
   Id: string
@@ -26,51 +30,100 @@ export interface SalesforceCaseRow {
 export interface SalesforceAuth {
   accessToken: string
   instanceUrl: string
+  flow: Exclude<SalesforceAuthFlow, 'auto'>
 }
 
 let cachedAuth: { value: SalesforceAuth; expiresAt: number } | null = null
 
-async function authenticate(): Promise<SalesforceAuth> {
-  if (!hasSalesforceCredentials()) {
-    throw new Error('Salesforce credentials are not configured')
-  }
-
-  if (cachedAuth && cachedAuth.expiresAt > Date.now()) {
-    return cachedAuth.value
-  }
-
+function flowBody(flow: Exclude<SalesforceAuthFlow, 'auto'>): URLSearchParams {
   const sf = config.salesforce
-  const tokenUrl = `${sf.instanceUrl!.replace(/\/$/, '')}/services/oauth2/token`
   const body = new URLSearchParams({
-    grant_type: 'password',
     client_id: sf.clientId!,
     client_secret: sf.clientSecret!,
-    username: sf.username!,
-    password: `${sf.password!}${sf.securityToken || ''}`,
   })
+
+  if (flow === 'refresh_token') {
+    body.set('grant_type', 'refresh_token')
+    body.set('refresh_token', sf.refreshToken!)
+  } else if (flow === 'password') {
+    body.set('grant_type', 'password')
+    body.set('username', sf.username!)
+    body.set('password', `${sf.password!}${sf.securityToken || ''}`)
+  } else {
+    body.set('grant_type', 'client_credentials')
+  }
+
+  return body
+}
+
+/** Salesforce returns invalid_grant for many distinct misconfigurations; explain the likely fix. */
+function explainAuthError(
+  flow: Exclude<SalesforceAuthFlow, 'auto'>,
+  detail: string,
+): string {
+  if (detail.includes('no client credentials user enabled')) {
+    return `${flow}: Connected App has no "Run As" user. Set one under Manage Connected Apps → Client Credentials Flow.`
+  }
+  if (flow === 'password' && detail.includes('authentication failure')) {
+    return `${flow}: rejected. Check the security token, or enable Setup → OAuth and OpenID Connect Settings → "Allow OAuth Username-Password Flows".`
+  }
+  if (flow === 'refresh_token' && detail.includes('expired access/refresh token')) {
+    return `${flow}: refresh token expired or revoked. Run "npm run sf:login" again.`
+  }
+  return `${flow}: ${detail}`
+}
+
+async function requestToken(
+  flow: Exclude<SalesforceAuthFlow, 'auto'>,
+): Promise<SalesforceAuth> {
+  const sf = config.salesforce
+  const tokenUrl = `${(sf.loginUrl || sf.instanceUrl)!.replace(/\/$/, '')}/services/oauth2/token`
 
   const response = await fetch(tokenUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body,
+    body: flowBody(flow),
   })
 
+  const text = await response.text()
   if (!response.ok) {
-    const text = await response.text()
-    throw new Error(`Salesforce auth failed (${response.status}): ${text}`)
+    throw new Error(explainAuthError(flow, text))
   }
 
-  const json = (await response.json()) as {
+  const json = JSON.parse(text) as {
     access_token: string
-    instance_url: string
+    instance_url?: string
   }
 
-  const value = {
+  return {
     accessToken: json.access_token,
-    instanceUrl: json.instance_url,
+    instanceUrl: json.instance_url || sf.instanceUrl!,
+    flow,
   }
-  cachedAuth = { value, expiresAt: Date.now() + 45 * 60 * 1000 }
-  return value
+}
+
+export async function authenticate(): Promise<SalesforceAuth> {
+  if (cachedAuth && cachedAuth.expiresAt > Date.now()) {
+    return cachedAuth.value
+  }
+
+  const flows = availableSalesforceFlows()
+  if (flows.length === 0) {
+    throw new Error('Salesforce credentials are not configured')
+  }
+
+  const failures: string[] = []
+  for (const flow of flows) {
+    try {
+      const value = await requestToken(flow)
+      cachedAuth = { value, expiresAt: Date.now() + 45 * 60 * 1000 }
+      return value
+    } catch (error) {
+      failures.push(error instanceof Error ? error.message : String(error))
+    }
+  }
+
+  throw new Error(`Salesforce auth failed. ${failures.join(' | ')}`)
 }
 
 function soqlEscape(value: string): string {

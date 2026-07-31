@@ -1,7 +1,13 @@
 import cors from 'cors'
 import express from 'express'
-import { config, hasJiraCredentials, hasSalesforceCredentials } from './config.js'
+import {
+  availableSalesforceFlows,
+  config,
+  hasJiraCredentials,
+  hasSalesforceCredentials,
+} from './config.js'
 import { getSupportQueue } from './queue.js'
+import { authenticate } from './salesforce.js'
 
 const app = express()
 app.use(cors())
@@ -11,9 +17,22 @@ app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
     salesforceConfigured: hasSalesforceCredentials(),
+    salesforceFlows: availableSalesforceFlows(),
     jiraConfigured: hasJiraCredentials(),
     ownerName: config.ownerName,
   })
+})
+
+app.get('/api/salesforce/diagnose', async (_req, res) => {
+  try {
+    const auth = await authenticate()
+    res.json({ ok: true, flow: auth.flow, instanceUrl: auth.instanceUrl })
+  } catch (error) {
+    res.status(400).json({
+      ok: false,
+      error: error instanceof Error ? error.message : String(error),
+    })
+  }
 })
 
 app.get('/api/queue', async (req, res) => {

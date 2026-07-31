@@ -9,6 +9,7 @@
     "dev:api": "tsx watch server/index.ts",
     "build": "tsc -b && vite build",
     "start": "tsx server/index.ts",
+    "sf:login": "tsx scripts/sf-login.ts",
     "lint": "oxlint",
     "preview": "vite preview"
   },
