@@ -1,0 +1,64 @@
+@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+:root {
+  --bg-0: #eef3f6;
+  --bg-1: #d9e7ef;
+  --bg-2: #f7fafc;
+  --ink: #16324a;
+  --ink-soft: #4a667a;
+  --line: rgba(22, 50, 74, 0.12);
+  --teal: #0f766e;
+  --teal-deep: #115e59;
+  --amber: #b45309;
+  --amber-soft: #fff7ed;
+  --rose: #be123c;
+  --rose-soft: #fff1f2;
+  --sky: #0369a1;
+  --sky-soft: #e0f2fe;
+  --shadow: 0 18px 40px rgba(22, 50, 74, 0.08);
+  font-family: 'Figtree', sans-serif;
+  line-height: 1.45;
+  font-weight: 400;
+  color: var(--ink);
+  background:
+    radial-gradient(1200px 500px at 10% -10%, #c7e3ef 0%, transparent 55%),
+    radial-gradient(900px 420px at 90% 0%, #dcead8 0%, transparent 50%),
+    linear-gradient(180deg, var(--bg-1), var(--bg-0) 40%, var(--bg-2));
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}

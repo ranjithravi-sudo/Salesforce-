@@ -1,0 +1,380 @@
+.app-shell {
+  width: min(1240px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 2rem 0 3rem;
+  animation: rise 420ms ease-out;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  align-items: flex-start;
+  margin-bottom: 1.25rem;
+}
+
+.brand {
+  margin: 0 0 0.35rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--teal-deep);
+  font-weight: 700;
+}
+
+.brand-block h1 {
+  margin: 0;
+  font-size: clamp(1.7rem, 3vw, 2.35rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.lede {
+  margin: 0.55rem 0 0;
+  max-width: 42rem;
+  color: var(--ink-soft);
+}
+
+.topbar-actions {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.mode-pill,
+.refresh-btn,
+.filter,
+.status-chip,
+.tag,
+.priority {
+  border-radius: 999px;
+}
+
+.mode-pill {
+  padding: 0.45rem 0.85rem;
+  background: rgba(15, 118, 110, 0.1);
+  color: var(--teal-deep);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.mode-pill.mode-live {
+  background: rgba(3, 105, 161, 0.12);
+  color: var(--sky);
+}
+
+.refresh-btn {
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--ink);
+  padding: 0.5rem 0.95rem;
+  cursor: pointer;
+  transition: transform 160ms ease, background 160ms ease;
+}
+
+.refresh-btn:hover {
+  transform: translateY(-1px);
+  background: #fff;
+}
+
+.notes {
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+  border-left: 3px solid var(--sky);
+  background: rgba(224, 242, 254, 0.7);
+  color: var(--ink-soft);
+}
+
+.notes p {
+  margin: 0.2rem 0;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
+}
+
+.stats article {
+  padding: 1rem 1.1rem;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  animation: rise 500ms ease-out;
+}
+
+.stats span {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  margin-bottom: 0.35rem;
+}
+
+.stats strong {
+  font-size: 1.85rem;
+  letter-spacing: -0.03em;
+}
+
+.stat-alert strong {
+  color: var(--rose);
+}
+
+.stat-jira strong {
+  color: var(--amber);
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  margin-bottom: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.filter {
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--ink-soft);
+  padding: 0.42rem 0.8rem;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.filter.active {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #fff;
+}
+
+.search input {
+  width: min(280px, 100%);
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.8);
+  padding: 0.55rem 0.8rem;
+  color: var(--ink);
+}
+
+.search input:focus {
+  outline: 2px solid rgba(15, 118, 110, 0.35);
+  outline-offset: 1px;
+}
+
+.table-wrap {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  overflow: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 920px;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.95rem 1rem;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+
+th {
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  background: rgba(238, 243, 246, 0.9);
+  position: sticky;
+  top: 0;
+}
+
+tr {
+  transition: background 160ms ease;
+}
+
+tbody tr:hover {
+  background: rgba(15, 118, 110, 0.04);
+}
+
+.case-link,
+.jira-link {
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 600;
+  color: var(--teal-deep);
+  text-decoration: none;
+}
+
+.case-link:hover,
+.jira-link:hover {
+  text-decoration: underline;
+}
+
+.subject {
+  margin: 0.3rem 0 0.2rem;
+  font-weight: 600;
+}
+
+.meta {
+  margin: 0.2rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.signal {
+  margin: 0;
+  font-weight: 600;
+}
+
+.signal.hot {
+  color: var(--rose);
+}
+
+.signal.calm {
+  color: var(--teal-deep);
+}
+
+.signal.muted {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.priority,
+.status-chip {
+  display: inline-block;
+  margin-right: 0.35rem;
+  padding: 0.15rem 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.priority-critical {
+  background: var(--rose-soft);
+  color: var(--rose);
+}
+
+.priority-high {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.priority-medium {
+  background: var(--sky-soft);
+  color: var(--sky);
+}
+
+.priority-low {
+  background: rgba(15, 118, 110, 0.1);
+  color: var(--teal-deep);
+}
+
+.status-chip {
+  background: rgba(22, 50, 74, 0.06);
+  color: var(--ink-soft);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.tag {
+  padding: 0.2rem 0.55rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: capitalize;
+  background: rgba(22, 50, 74, 0.06);
+  color: var(--ink-soft);
+}
+
+.tag-customer_replied {
+  background: var(--rose-soft);
+  color: var(--rose);
+}
+
+.tag-jira_status_changed {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.tag-awaiting_customer {
+  background: var(--sky-soft);
+  color: var(--sky);
+}
+
+.tag-stale {
+  background: rgba(22, 50, 74, 0.08);
+  color: var(--ink);
+}
+
+.tag-no_jira {
+  background: rgba(15, 118, 110, 0.1);
+  color: var(--teal-deep);
+}
+
+.state {
+  margin: 0;
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+.state.error {
+  color: var(--rose);
+}
+
+.footer {
+  margin-top: 1.25rem;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.footer p {
+  margin: 0.25rem 0;
+}
+
+@media (max-width: 860px) {
+  .topbar {
+    flex-direction: column;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .search input {
+    width: 100%;
+  }
+
+  .controls {
+    align-items: stretch;
+  }
+}
+
+@media (max-width: 520px) {
+  .stats {
+    grid-template-columns: 1fr;
+  }
+}
